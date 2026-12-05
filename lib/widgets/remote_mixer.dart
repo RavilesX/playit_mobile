@@ -106,8 +106,7 @@ class _StemMuteButton extends StatelessWidget {
           ),
           child: Image.asset(
             muted ? 'assets/icons/no_$track.png' : 'assets/icons/$track.png',
-            cacheWidth: (side * MediaQuery.devicePixelRatioOf(context))
-                .round(),
+            cacheWidth: (side * MediaQuery.devicePixelRatioOf(context)).round(),
           ),
         ),
       ),
@@ -296,8 +295,7 @@ class _AutoUnmuteRow extends StatelessWidget {
         Switch(
           value: enabled,
           activeTrackColor: AppColors.accentPurple,
-          onChanged: (_) =>
-              context.read<RemoteProvider>().toggleAutoUnmute(),
+          onChanged: (_) => context.read<RemoteProvider>().toggleAutoUnmute(),
         ),
       ],
     );

@@ -4,6 +4,7 @@ import '../constants/app_colors.dart';
 import '../providers/player_provider.dart';
 import '../screens/lyrics_fullscreen_screen.dart';
 import '../utils/lyric_colors.dart';
+import 'chord_carousel.dart';
 import 'fit_lyric_text.dart';
 
 const kLyricsBaseCurrentFontSize = 28.0;
@@ -32,6 +33,9 @@ class _LyricsDisplayState extends State<LyricsDisplay> {
     final lyrics = provider.lyrics;
     final currentIndex = provider.currentLyricIndex;
     final scale = provider.lyricsScale;
+    // Like desktop, the carousel takes the artist/title header's place —
+    // the app bar already shows both.
+    final showChords = provider.visibleChords.isNotEmpty;
 
     if (song == null) {
       return const Center(
@@ -44,6 +48,11 @@ class _LyricsDisplayState extends State<LyricsDisplay> {
       content = Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          if (showChords)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: ChordCarousel(),
+            ),
           Text(
             song.artist,
             style: const TextStyle(
@@ -64,7 +73,9 @@ class _LyricsDisplayState extends State<LyricsDisplay> {
           // "no lyrics" would be a false negative — say nothing definite
           // until we actually know one way or the other.
           Text(
-            provider.lyricsLoading ? 'Cargando letras…' : 'Sin letras disponibles',
+            provider.lyricsLoading
+                ? 'Cargando letras…'
+                : 'Sin letras disponibles',
             style: const TextStyle(color: AppColors.border),
           ),
         ],
@@ -110,30 +121,36 @@ class _LyricsDisplayState extends State<LyricsDisplay> {
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Column(
-                children: [
-                  Text(
-                    song.artist,
-                    style: const TextStyle(
-                      color: AppColors.accentBlue,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+            if (showChords)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 8),
+                child: ChordCarousel(),
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Column(
+                  children: [
+                    Text(
+                      song.artist,
+                      style: const TextStyle(
+                        color: AppColors.accentBlue,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  Text(
-                    song.title,
-                    style: const TextStyle(
-                      color: AppColors.accentPurple,
-                      fontSize: 15,
+                    Text(
+                      song.title,
+                      style: const TextStyle(
+                        color: AppColors.accentPurple,
+                        fontSize: 15,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
             Expanded(
               child: Center(
                 child: AnimatedSwitcher(

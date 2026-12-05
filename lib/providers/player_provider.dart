@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/lrc_line.dart';
 import '../models/song.dart';
 import '../services/audio_engine.dart';
+import '../services/chords.dart';
 import '../services/lrc_parser.dart';
 import '../services/media_library.dart';
 import '../services/saf_storage.dart';
@@ -102,6 +103,14 @@ class PlayerProvider extends ChangeNotifier {
 
   bool _spectrumEnabled = false;
 
+  /// Current song's `chords.json`, null when it has none. Display settings
+  /// mirror desktop's Opciones → Acordes.
+  ChordChart? _chords;
+  List<Chord> _visibleChords = const [];
+  bool _chordsEnabled = true;
+  bool _chordsLatin = false;
+  double _chordMinSeconds = defaultChordMinSeconds;
+
   /// Small LRU-ish caches (insertion-ordered maps, oldest evicted first) so
   /// re-visiting a nearby song doesn't re-read its cover/lyrics over
   /// SAF/disk, and so adjacent songs can be preloaded in the background.
@@ -109,6 +118,7 @@ class PlayerProvider extends ChangeNotifier {
   static const _lyricsCacheSize = 20;
   final _coverCache = <String, Uint8List?>{};
   final _lyricsCache = <String, List<LrcLine>>{};
+  final _chordsCache = <String, ChordChart?>{};
 
   Timer? _playbackStateDebounce;
 
@@ -151,6 +161,7 @@ class PlayerProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   bool get autoUnmuteEnabled => _autoUnmuteEnabled;
   double get lyricsScale => _lyricsScale;
   String get sortModeLabel =>
@@ -252,10 +263,7 @@ class PlayerProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     // Stored by "artist|title", not by index: the playlist gets re-sorted
     // and re-scanned, and only the identity of the song survives that.
-    await prefs.setStringList(
-      'play_queue',
-      _playQueue.map(_songKey).toList(),
-    );
+    await prefs.setStringList('play_queue', _playQueue.map(_songKey).toList());
     await prefs.setString('song_tags', jsonEncode(_songTags));
   }
 
@@ -284,6 +292,44 @@ class PlayerProvider extends ChangeNotifier {
   }
 
   bool get spectrumEnabled => _spectrumEnabled;
+
+  ChordChart? get chords => _chords;
+
+  /// The current song's chords with [chordMinSeconds] applied — what the
+  /// carousel shows. Empty when there are none or the feature is off.
+  List<Chord> get visibleChords => _chordsEnabled ? _visibleChords : const [];
+  bool get chordsEnabled => _chordsEnabled;
+  bool get chordsLatin => _chordsLatin;
+  double get chordMinSeconds => _chordMinSeconds;
+
+  void _refilterChords() {
+    final c = _chords;
+    _visibleChords = c == null
+        ? const []
+        : hideShortChords(c.chords, c.duration, _chordMinSeconds);
+  }
+
+  Future<void> setChordsEnabled(bool enabled) async {
+    _chordsEnabled = enabled;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('chords_enabled', enabled);
+  }
+
+  Future<void> setChordsLatin(bool latin) async {
+    _chordsLatin = latin;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('chords_latin', latin);
+  }
+
+  Future<void> setChordMinSeconds(double seconds) async {
+    _chordMinSeconds = seconds;
+    _refilterChords();
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble('chord_min_s', seconds);
+  }
 
   Future<void> toggleSpectrum() async {
     _spectrumEnabled = !_spectrumEnabled;
@@ -351,6 +397,9 @@ class PlayerProvider extends ChangeNotifier {
     _savedQueueKeys = prefs.getStringList('play_queue') ?? const [];
 
     _spectrumEnabled = prefs.getBool('spectrum_enabled') ?? false;
+    _chordsEnabled = prefs.getBool('chords_enabled') ?? true;
+    _chordsLatin = prefs.getBool('chords_latin') ?? false;
+    _chordMinSeconds = prefs.getDouble('chord_min_s') ?? defaultChordMinSeconds;
     if (_spectrumEnabled) unawaited(_engine.setVisualizationEnabled(true));
 
     await _restoreLibrary();
@@ -496,6 +545,7 @@ class PlayerProvider extends ChangeNotifier {
       }
       _coverCache.clear();
       _lyricsCache.clear();
+      _chordsCache.clear();
       _statusText = 'Playlist: ${_playlist.length} canciones';
     } catch (e) {
       debugPrint('library scan failed: $e');
@@ -554,6 +604,8 @@ class PlayerProvider extends ChangeNotifier {
     _lyricsLoading = true;
     _currentLyricIndex = -1;
     _coverBytes = null;
+    _chords = null;
+    _refilterChords();
     positionNotifier.value = Duration.zero;
     _status = PlaybackStatus.stopped;
     notifyListeners();
@@ -590,6 +642,8 @@ class PlayerProvider extends ChangeNotifier {
 
       _coverBytes = await _readCover(lib, song);
       _lyrics = await _readLyrics(lib, song);
+      _chords = await _readChords(lib, song);
+      _refilterChords();
       _preloadAdjacent(lib);
     } catch (e) {
       debugPrint('playSong error: $e');
@@ -625,6 +679,17 @@ class PlayerProvider extends ChangeNotifier {
     return parsed;
   }
 
+  Future<ChordChart?> _readChords(MediaLibrary lib, Song song) async {
+    if (song.chordsRef == null) return null;
+    final key = _songKey(song);
+    if (_chordsCache.containsKey(key)) {
+      return _touchCache(_chordsCache, key);
+    }
+    final parsed = parseChordsBytes(await lib.read(song.chordsRef!));
+    _putCache(_chordsCache, key, parsed, _lyricsCacheSize);
+    return parsed;
+  }
+
   /// Re-inserts [key] so it counts as most-recently-used.
   V _touchCache<V>(Map<String, V> cache, String key) {
     final value = cache.remove(key) as V;
@@ -651,6 +716,7 @@ class PlayerProvider extends ChangeNotifier {
       final song = _playlist[idx];
       unawaited(_readCover(lib, song));
       unawaited(_readLyrics(lib, song));
+      unawaited(_readChords(lib, song));
     }
   }
 

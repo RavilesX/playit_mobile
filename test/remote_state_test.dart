@@ -425,7 +425,10 @@ void main() {
     });
 
     test('copyWith conserva la presencia de la cola', () {
-      final state = RemoteState.fromJson({...base(), 'queue': [1]});
+      final state = RemoteState.fromJson({
+        ...base(),
+        'queue': [1],
+      });
       expect(state.copyWith(repeat: true).hasQueue, isTrue);
     });
   });

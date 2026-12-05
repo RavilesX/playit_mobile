@@ -11,7 +11,7 @@ Reproductor de audio multi-stem para Flutter. / A multi-stem audio player built 
 
 ![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter&logoColor=white)
 ![Platform](https://img.shields.io/badge/platform-Android%20%7C%20iOS%20%7C%20Desktop-informational)
-![Version](https://img.shields.io/badge/version-2.1.1-blue)
+![Version](https://img.shields.io/badge/version-2.2.0-blue)
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
 </div>
@@ -26,10 +26,12 @@ Reproductor de audio multi-stem para Flutter. / A multi-stem audio player built 
 
 ### ✨ Características
 
-- **🆕 Control remoto de PlayIt Desktop por Wi-Fi** — maneja la reproducción del PC desde el móvil sin levantarte. Ver [sección dedicada](#-control-remoto-de-playit-desktop-novedad-de-la-v200).
+- **Control remoto de PlayIt Desktop por Wi-Fi** — maneja la reproducción del PC desde el móvil sin levantarte. Ver [sección dedicada](#-control-remoto-de-playit-desktop-novedad-de-la-v200).
 - Reproducción de 4 stems perfectamente sincronizados sobre un único reloj de muestreo.
 - Control de volumen y mute independiente por stem.
+- **🆕 Cola de reproducción (v2.2.0)**: mantén pulsada una canción de la playlist para encolarla; suena antes de que la playlist siga su orden y se conserva entre reinicios. Cada canción encolada puede llevar **tags**: si una nombra una pista (Batería, Voz, Bajo, Otros — también en inglés o portugués), al llegar por la cola se silencia esa pista y se activan las demás.
 - Letras sincronizadas (formato LRC), con soporte multi-línea.
+- **🆕 Acordes junto a las letras (v2.2.0)**: tonalidad, acorde anterior/actual/siguiente y diagrama de guitarra, leídos del `chords.json` que genera PlayIt Desktop (la detección se hace en el PC). Notación americana o latina y umbral para ocultar cambios rápidos en ⋮ → *Acordes*.
 - Integración con la sesión multimedia del sistema (notificación, pantalla de bloqueo, controles del auricular, reproducción en segundo plano).
 - Selección de biblioteca musical mediante Storage Access Framework (Android) o selector de archivos (escritorio/iOS) — **la app no declara permisos de almacenamiento**, requisito para publicación en Play Store.
 - Interfaz adaptable a orientación vertical y horizontal / pantallas anchas.
@@ -105,6 +107,7 @@ Cada canción vive en su propia carpeta (esto es exactamente lo que produce Play
   separated/other.mp3
   cover.png                 # opcional
   lyrics.lrc                # opcional
+  chords.json               # opcional (acordes detectados por PlayIt Desktop)
 ```
 
 Los 4 stems son obligatorios para que la canción aparezca en la biblioteca. `cover.png` y `lyrics.lrc` son opcionales.
@@ -156,10 +159,12 @@ Componentes principales:
 
 ### ✨ Features
 
-- **🆕 Remote control for PlayIt Desktop over Wi-Fi** — drive playback on your PC from your phone. See the [dedicated section](#-remote-control-for-playit-desktop-new-in-v200).
+- **Remote control for PlayIt Desktop over Wi-Fi** — drive playback on your PC from your phone. See the [dedicated section](#-remote-control-for-playit-desktop-new-in-v200).
 - 4-stem playback, sample-accurate, sharing a single audio clock.
 - Independent volume/mute control per stem.
+- **🆕 Playback queue (v2.2.0)**: long-press a playlist song to queue it; queued songs play before the playlist resumes its own order, and the queue survives restarts. Each queued song can carry **tags**: one naming a stem (Batería, Voz, Bajo, Otros — English or Portuguese names too) mutes that stem and unmutes the rest when the song is reached through the queue.
 - Synced lyrics (LRC format), with multi-line support.
+- **🆕 Chords next to the lyrics (v2.2.0)**: key, previous/current/next chord and a guitar diagram, read from the `chords.json` PlayIt Desktop writes (detection runs on the PC). American or Latin notation and a threshold to hide quick changes under ⋮ → *Acordes*.
 - System media session integration (notification, lock screen, headset controls, background playback).
 - Music library selection via Storage Access Framework (Android) or file picker (desktop/iOS) — **the app declares no storage permissions**, a requirement for Play Store publication.
 - Adaptive UI for portrait/landscape and wide screens.
@@ -235,6 +240,7 @@ Each song lives in its own folder (exactly what PlayIt Desktop produces):
   separated/other.mp3
   cover.png                 # optional
   lyrics.lrc                # optional
+  chords.json               # optional (chords detected by PlayIt Desktop)
 ```
 
 All 4 stems are mandatory for a song to be listed. `cover.png` and `lyrics.lrc` are optional.

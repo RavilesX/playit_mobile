@@ -410,9 +410,7 @@ class RemoteState {
             ],
       queueTags: json['queue_tags'] is! List
           ? const []
-          : [
-              for (final t in json['queue_tags'] as List) t is String ? t : '',
-            ],
+          : [for (final t in json['queue_tags'] as List) t is String ? t : ''],
       playback: _playbackFromWire(json['state']),
       index: asInt(json['index'], -1),
       artist: json['artist'] is String ? json['artist'] as String : '',
@@ -526,14 +524,12 @@ class RemoteState {
     RemoteCommand.setAutoUnmute => copyWith(
       autoUnmuteEnabled: value is bool ? value : !autoUnmuteEnabled,
     ),
-    RemoteCommand.queueAdd =>
-      index == null ? this : withQueued(index, true),
+    RemoteCommand.queueAdd => index == null ? this : withQueued(index, true),
     RemoteCommand.queueRemove =>
       index == null ? this : withQueued(index, false),
     RemoteCommand.queueClear => copyWith(queue: const [], queueTags: const []),
-    RemoteCommand.queueSetTags => index == null || value is! String
-        ? this
-        : _withQueueTags(index, value),
+    RemoteCommand.queueSetTags =>
+      index == null || value is! String ? this : _withQueueTags(index, value),
     RemoteCommand.playIndex => copyWith(
       playback: RemotePlayback.activa,
       index: index ?? this.index,

@@ -33,6 +33,12 @@ void main() {
       expect(stemForTag('vocals'), 'vocals');
     });
 
+    test('acepta las sugerencias en portugués de desktop', () {
+      expect(stemForTag('Baixo'), 'bass');
+      expect(stemForTag('Outros'), 'other');
+      expect(stemForTag('Bateria'), 'drums');
+    });
+
     test('una tag común no nombra ninguna pista', () {
       expect(stemForTag('ensayo'), isNull);
       expect(stemForTag(''), isNull);

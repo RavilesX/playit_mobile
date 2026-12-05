@@ -34,11 +34,8 @@ class TagChips extends StatelessWidget {
       runSpacing: 4,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        for (final tag in parsed) _TagChip(
-          tag: tag,
-          enabled: enabled,
-          onRemove: () => onRemove(tag),
-        ),
+        for (final tag in parsed)
+          _TagChip(tag: tag, enabled: enabled, onRemove: () => onRemove(tag)),
         if (enabled)
           ActionChip(
             label: const Text('+ tag', style: TextStyle(fontSize: 11)),

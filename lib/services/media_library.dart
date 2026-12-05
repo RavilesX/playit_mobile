@@ -113,6 +113,7 @@ class FileMediaLibrary implements MediaLibrary {
 
           final coverRef = _resolveCover(folder);
           final lyricsPath = '$folder/lyrics.lrc';
+          final chordsPath = '$folder/chords.json';
           for (final e in entries) {
             songs.add(
               Song(
@@ -121,6 +122,7 @@ class FileMediaLibrary implements MediaLibrary {
                 stemRefs: stemRefs,
                 coverRef: coverRef,
                 lyricsRef: File(lyricsPath).existsSync() ? lyricsPath : null,
+                chordsRef: File(chordsPath).existsSync() ? chordsPath : null,
                 metadata: e.metadata,
               ),
             );
@@ -184,6 +186,7 @@ class SafMediaLibrary implements MediaLibrary {
             stemRefs: stemRefs,
             coverRef: coverRef,
             lyricsRef: byRelPath[child('lyrics.lrc')],
+            chordsRef: byRelPath[child('chords.json')],
             metadata: e.metadata,
           ),
         );

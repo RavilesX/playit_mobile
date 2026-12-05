@@ -10,6 +10,10 @@ class Song {
   final String? coverRef;
   final String? lyricsRef;
 
+  /// `chords.json` next to the lyrics, written by PlayIt Desktop's chord
+  /// detection. Optional.
+  final String? chordsRef;
+
   /// Source-file metadata from data.json's "metadata" block (album, anio,
   /// genero, formato, kbps) — see songsFromDataJson. Empty for songs
   /// separated before this was recorded, or when a field wasn't present.
@@ -26,6 +30,7 @@ class Song {
     required this.stemRefs,
     this.coverRef,
     this.lyricsRef,
+    this.chordsRef,
     this.metadata = const {},
     this.duration,
   });

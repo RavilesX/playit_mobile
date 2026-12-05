@@ -14,8 +14,9 @@ List<String> splitTags(String raw) => [
 ];
 
 /// Stem names as the user writes them in a tag, folded (lowercase, no
-/// accents) before lookup — desktop's `_TAG_TRACK_ALIASES`. Both languages'
-/// spellings are accepted so a tag typed on either side means the same.
+/// accents) before lookup — desktop's `_TAG_TRACK_ALIASES`. Spanish, English
+/// and Portuguese spellings are accepted, same as desktop, so a tag typed on
+/// either side means the same.
 const _stemAliases = <String, String>{
   'bateria': 'drums',
   'drums': 'drums',
@@ -28,6 +29,10 @@ const _stemAliases = <String, String>{
   'otros': 'other',
   'otro': 'other',
   'other': 'other',
+  // Portuguese, desktop's pt-BR queue suggestions (bateria/voz already match)
+  'baixo': 'bass',
+  'outros': 'other',
+  'outro': 'other',
 };
 
 /// The stem [tag] names, or null when it names none (a plain note like

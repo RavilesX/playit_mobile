@@ -6,6 +6,7 @@ import '../constants/app_colors.dart';
 import '../providers/player_provider.dart';
 import '../services/audio_engine.dart';
 import '../utils/lyric_colors.dart';
+import '../widgets/chord_carousel.dart';
 import '../widgets/fit_lyric_text.dart';
 
 const _kFullscreenCurrentFontSize = 56.0;
@@ -116,6 +117,12 @@ class _LyricsFullscreenScreenState extends State<LyricsFullscreenScreen> {
                           ),
                         ),
                       ),
+                    ),
+                    // Always visible, unlike the auto-hiding controls:
+                    // someone playing along needs it the whole song.
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 24),
+                      child: ChordCarousel(height: 100),
                     ),
                     Expanded(
                       child: Center(

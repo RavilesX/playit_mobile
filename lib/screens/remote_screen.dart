@@ -73,7 +73,9 @@ class _RemoteScreenState extends State<RemoteScreen>
     if (connected && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Reproducción local desactivada mientras controlás la PC'),
+          content: Text(
+            'Reproducción local desactivada mientras controlás la PC',
+          ),
           duration: Duration(seconds: 2),
         ),
       );
@@ -275,8 +277,7 @@ class _ConnectedView extends StatelessWidget {
             const Expanded(child: _RemotePlaylistList()),
             // Older desktops don't serve the mixer fields; hiding the
             // controls beats offering buttons that answer 400.
-            if (remote.hasMixer)
-              RemoteMixerBar(compact: compact, scale: scale),
+            if (remote.hasMixer) RemoteMixerBar(compact: compact, scale: scale),
             _RemoteTransport(compact: compact, scale: scale),
           ],
         );
@@ -330,7 +331,11 @@ class _NowPlayingHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _RemoteCover(bytes: remote.coverBytes, compact: compact, scale: scale),
+          _RemoteCover(
+            bytes: remote.coverBytes,
+            compact: compact,
+            scale: scale,
+          ),
           SizedBox(width: compact ? 14 * scale : 14),
           Expanded(
             // Landscape/short screens collapse to two lines: title, then

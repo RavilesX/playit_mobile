@@ -149,7 +149,10 @@ class _QueueRow extends StatelessWidget {
             width: 24,
             child: Text(
               '$position',
-              style: const TextStyle(color: AppColors.accentPurple, fontSize: 13),
+              style: const TextStyle(
+                color: AppColors.accentPurple,
+                fontSize: 13,
+              ),
             ),
           ),
           Expanded(

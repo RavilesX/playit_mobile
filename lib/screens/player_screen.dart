@@ -5,6 +5,7 @@ import '../constants/app_colors.dart';
 import '../providers/player_provider.dart';
 import '../services/audio_engine.dart';
 import 'remote_screen.dart';
+import '../widgets/chord_carousel.dart';
 import '../widgets/cover_view.dart';
 import '../widgets/lyrics_display.dart';
 import '../widgets/playlist_drawer.dart';
@@ -159,6 +160,8 @@ class _AppBar extends StatelessWidget {
               switch (value) {
                 case 'remote':
                   RemoteScreen.open(context);
+                case 'chords':
+                  showChordSettingsSheet(context);
                 case 'update':
                   runManualUpdateCheck(context);
                 case 'about':
@@ -175,6 +178,14 @@ class _AppBar extends StatelessWidget {
                     'Controlar PlayIt Desktop',
                     style: TextStyle(color: Colors.white),
                   ),
+                ),
+              ),
+              PopupMenuItem(
+                value: 'chords',
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(Icons.music_note, color: Colors.white),
+                  title: Text('Acordes', style: TextStyle(color: Colors.white)),
                 ),
               ),
               PopupMenuItem(
@@ -369,7 +380,8 @@ class _TransportRow extends StatelessWidget {
           child: TransportControls(
             status: provider.status,
             hasPlaylist: provider.playlist.isNotEmpty && !provider.remoteLocked,
-            hasCurrentSong: provider.currentIndex >= 0 && !provider.remoteLocked,
+            hasCurrentSong:
+                provider.currentIndex >= 0 && !provider.remoteLocked,
             repeatMode: provider.repeatMode,
             onPrev: provider.playPrevious,
             onPlayPause: provider.togglePlayPause,

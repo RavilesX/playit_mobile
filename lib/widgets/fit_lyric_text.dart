@@ -48,7 +48,12 @@ class FitLyricText extends StatelessWidget {
     );
   }
 
-  bool _fits(BuildContext context, double size, double maxWidth, double maxHeight) {
+  bool _fits(
+    BuildContext context,
+    double size,
+    double maxWidth,
+    double maxHeight,
+  ) {
     final painter = TextPainter(
       text: lyricLineSpan(line, size, isCurrent: isCurrent),
       textAlign: TextAlign.center,
